@@ -213,56 +213,75 @@ class Master extends DBConnection
 		}
 		return json_encode($resp);
 	}
-	function register()
+function register()
 	{
 		extract($_POST);
-		$resp = array();
+		$resp = [];
 
+		// ── Required fields ───────────────────────────────────────────────────
 		if (empty($firstname) || empty($lastname) || empty($username) || empty($password)) {
 			$resp['status'] = 'failed';
-			$resp['msg'] = 'All fields are required.';
+			$resp['msg']    = 'All fields are required.';
 			return json_encode($resp);
 		}
 
-
-		$check = $this->conn->query("SELECT * FROM users WHERE username = '{$username}'")->num_rows;
-		if ($check > 0) {
+		// ── Input length limits ───────────────────────────────────────────────
+		if (strlen($username) > 100 || strlen($password) > 255 ||
+			strlen($firstname) > 100 || strlen($lastname) > 100) {
 			$resp['status'] = 'failed';
-			$resp['msg'] = 'Username already exists';
+			$resp['msg']    = 'Input exceeds allowed length.';
 			return json_encode($resp);
 		}
 
+		// ── Duplicate username check — prepared statement ─────────────────────
+		$check_stmt = $this->conn->prepare("SELECT id FROM users WHERE username = ? LIMIT 1");
+		if ($check_stmt === false) {
+			$resp['status'] = 'failed';
+			$resp['msg']    = 'Database error.';
+			return json_encode($resp);
+		}
+		$check_stmt->bind_param("s", $username);
+		$check_stmt->execute();
+		$check_stmt->store_result();
+		if ($check_stmt->num_rows > 0) {
+			$check_stmt->close();
+			$resp['status'] = 'failed';
+			$resp['msg']    = 'Username already exists.';
+			return json_encode($resp);
+		}
+		$check_stmt->close();
 
-		$hashed_password = md5($password);
+		// ── Hash password with bcrypt ─────────────────────────────────────────
+		$hashed_password = password_hash($password, PASSWORD_BCRYPT);
 
+		// ── Handle preference — comma-separated string (matches edit_account) ─
+		$preference = '';
+		if (isset($_POST['preference']) && is_array($_POST['preference'])) {
+			$preference = implode(',', $_POST['preference']);
+		}
 
-		$sql = "INSERT INTO users (firstname, lastname, username, password) 
-            VALUES (?, ?, ?, ?)";
-		$stmt = $this->conn->prepare($sql);
+		// ── Insert user — prepared statement ──────────────────────────────────
+		$stmt = $this->conn->prepare(
+			"INSERT INTO users (firstname, lastname, username, password, preference) VALUES (?, ?, ?, ?, ?)"
+		);
 		if ($stmt === false) {
 			$resp['status'] = 'failed';
-			$resp['msg'] = 'Database error: ' . $this->conn->error;
+			$resp['msg']    = 'Database error: ' . $this->conn->error;
 			return json_encode($resp);
 		}
 
-		$stmt->bind_param("ssss", $firstname, $lastname, $username, $hashed_password);
+		$stmt->bind_param("sssss", $firstname, $lastname, $username, $hashed_password, $preference);
 
 		if ($stmt->execute()) {
 			$resp['status'] = 'success';
 		} else {
 			$resp['status'] = 'failed';
-			$resp['msg'] = 'Something went wrong during registration';
+			$resp['msg']    = 'Something went wrong during registration.';
 		}
 
 		$stmt->close();
-
 		return json_encode($resp);
 	}
-
-
-
-
-
 
 	function update_account()
 	{

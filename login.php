@@ -4,7 +4,7 @@
         display: none;
     }
 
-    .container-fluid {
+    #uni_modal .container-fluid {
         width: 1200px;
         max-width: 100%;
         margin: 0 auto;
@@ -12,7 +12,7 @@
         max-height: 100%;
     }
 
-    .wrapper {
+    #uni_modal .wrapper {
         position: relative;
         overflow: hidden;
         height: 450px;
@@ -20,31 +20,31 @@
         margin: 0 auto;
     }
 
-    .login-section,
-    .register-section {
+    #uni_modal .login-section,
+    #uni_modal .register-section {
         position: absolute;
         transition: all 0.5s ease;
         width: 100%;
         padding: 20px;
     }
 
-    .login-section {
+    #uni_modal .login-section {
         left: 0;
     }
 
-    .register-section {
+    #uni_modal .register-section {
         left: 100%;
     }
 
-    .wrapper.register-active .login-section {
+    #uni_modal .wrapper.register-active .login-section {
         left: -100%;
     }
 
-    .wrapper.register-active .register-section {
+    #uni_modal .wrapper.register-active .register-section {
         left: 0;
     }
 
-    .auth-input {
+    #uni_modal .auth-input {
         border: 1px solid #dddfe2;
         border-radius: 6px;
         padding: 12px 14px;
@@ -55,14 +55,14 @@
         height: 50px;
     }
 
-    .auth-input:focus {
+    #uni_modal .auth-input:focus {
         outline: none;
         border-color: #1877f2;
         background-color: #fff;
         box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
     }
 
-    .auth-btn {
+    #uni_modal .auth-btn {
         background-color: #1877f2;
         color: white;
         border: none;
@@ -73,39 +73,39 @@
         width: 120px;
     }
 
-    .auth-btn:hover {
+    #uni_modal .auth-btn:hover {
         background-color: #166fe5;
     }
 
-    .auth-btn.secondary {
+    #uni_modal .auth-btn.secondary {
         background-color: #e4e6eb;
         color: #1c1e21;
     }
 
-    .auth-btn.secondary:hover {
+    #uni_modal .auth-btn.secondary:hover {
         background-color: #d8dade;
     }
 
-    .auth-link {
+    #uni_modal .auth-link {
         color: #1877f2;
         font-size: 14px;
         text-decoration: none;
         padding: 0;
     }
 
-    .auth-link:hover {
+    #uni_modal .auth-link:hover {
         text-decoration: underline;
         color: #166fe5;
     }
 
-    h3.text-center {
+    #uni_modal h3.text-center {
         font-size: 24px;
         font-weight: 600;
         margin-bottom: 20px;
         color: #1c1e21;
     }
 
-    hr {
+    #uni_modal hr {
         border-color: #dddfe2;
     }
 </style>
@@ -148,8 +148,7 @@
                 <div class="form-group">
                     <input type="password" class="form-control auth-input" name="password" placeholder="Password" required>
                 </div>
-
-
+                
                 <div class="form-group d-flex justify-content-between">
                     <button type="button" class="btn btn-link auth-link" onclick="shiftToLogin()">Back to Login</button>
                     <button class="btn auth-btn">Sign Up</button>
@@ -263,9 +262,5 @@
                 }
             });
         });
-
-
-
-
     });
 </script>

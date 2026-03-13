@@ -2,52 +2,142 @@
 let chatbotOpen = false;
 
 
-const tupiKnowledge = {
+let tupiKnowledge = {
+    greetings:     [],
+    tourist_spots: {},
+    activities:    {},
+    travel_info:   {},
+    categories:    [],
+};
+
+let knowledgeLoaded = false;
+
+// Hardcoded fallback used only if fetch fails
+const tupiKnowledgeFallback = {
     greetings: [
         "Hello! I'm your Tupi Tourism Assistant. How can I help you explore the wonders of Tupi, South Cotabato today?",
         "Hi there! Welcome to Tupi Tourism Information. What amazing destinations would you like to discover?",
         "Greetings! I'm here to help you plan your perfect adventure in beautiful Tupi, South Cotabato - home to stunning lakes, waterfalls, and rich T'boli culture."
     ],
-
     tourist_spots: {
-        "lake_sebu": "Lake Sebu is the crown jewel of Tupi tourism! This pristine mountain lake sits at 1,000 meters above sea level and is home to the indigenous T'boli people. The crystal-clear waters reflect the surrounding mountains, creating breathtaking scenery. You can enjoy peaceful boat rides, witness traditional T'boli cultural performances, and explore floating restaurants serving fresh tilapia. The lake is also the gateway to the famous Seven Falls.",
-
-        "seven_falls": "The Seven Falls (Hikong Alu) is a spectacular series of waterfalls cascading down the mountainside near Lake Sebu. The most accessible falls offer stunning viewpoints and photo opportunities. Adventure seekers can experience the South Cotabato Zipline - one of the longest dual ziplines in Asia at 1.4 kilometers! You can also take boat rides to different falls or hike the scenic trails for closer encounters with nature.",
-
-        "tboli_community": "Immerse yourself in the rich cultural heritage of the T'boli people, one of the Philippines' indigenous communities. Famous for their intricate T'nalak weaving using abaca fibers, traditional brass work, and colorful beadwork. Visit the T'boli Museum, watch cultural dance performances, learn about their dreamweaving traditions, and purchase authentic handicrafts directly from local artisans. The T'boli are known for their deep connection to Lake Sebu and their sustainable fishing practices.",
-
-        "punta_isla": "Punta Isla Lake Resort is a premier lakeside destination offering comfortable accommodations with stunning Lake Sebu views. The resort features native-style cottages, floating restaurants, and various recreational activities. Perfect for families and couples seeking a peaceful retreat surrounded by nature. You can enjoy swimming, kayaking, and boat tours right from the resort.",
-
-        "strawberry_farm": "Experience agritourism at its finest in Tupi's cool mountain climate! Visit local strawberry farms where you can pick your own fresh, sweet strawberries while enjoying the scenic mountain views. The farms also offer fresh strawberry products like jams, shakes, and desserts. It's a perfect activity for families and a great way to support local agriculture.",
-
-        "other_attractions": "Tupi also offers hot springs for relaxation, beautiful rice terraces showcasing local agriculture, traditional markets where you can buy T'boli crafts and local produce, and scenic viewpoints perfect for sunrise and sunset photography."
+        "lake_sebu": { text: "Lake Sebu is the crown jewel of Tupi tourism! This pristine mountain lake sits at 1,000 meters above sea level and is home to the indigenous T'boli people." },
+        "seven_falls": { text: "The Seven Falls (Hikong Alu) is a spectacular series of waterfalls cascading down the mountainside near Lake Sebu. Adventure seekers can experience the South Cotabato Zipline - one of the longest dual ziplines in Asia at 1.4 kilometers!" },
+        "tboli_community": { text: "Immerse yourself in the rich cultural heritage of the T'boli people. Famous for their intricate T'nalak weaving using abaca fibers, traditional brass work, and colorful beadwork." },
+        "punta_isla": { text: "Punta Isla Lake Resort is a premier lakeside destination offering comfortable accommodations with stunning Lake Sebu views." },
+        "strawberry_farm": { text: "Experience agritourism at its finest in Tupi's cool mountain climate! Visit local strawberry farms where you can pick your own fresh, sweet strawberries." },
     },
-
     activities: {
-        "boat_riding": "Experience the tranquility of Lake Sebu with traditional boat rides aboard colorful bancas (outrigger boats). Glide across the mirror-like waters while enjoying 360-degree mountain views. Boat tours can take you to different parts of the lake, including visits to fish cages where you can learn about sustainable tilapia farming and even try your hand at fishing.",
-
-        "zipline": "Get your adrenaline pumping with the South Cotabato Zipline adventure! At 1.4 kilometers long and reaching speeds up to 90 kph, it's one of Asia's longest dual ziplines. Soar 180 meters above the ground with breathtaking aerial views of the Seven Falls, Lake Sebu, and the surrounding rainforest. The experience includes safety briefings and professional equipment.",
-
-        "cultural_tours": "Join guided cultural immersion tours with the T'boli community. Learn about their ancient traditions including the art of T'nalak weaving (using patterns from dreams), traditional music using instruments like the hegelong and kuglong, and participate in cultural dance performances. Visit traditional T'boli homes and learn about their sustainable lifestyle and deep spiritual connection to nature.",
-
-        "hiking": "Explore diverse hiking trails ranging from easy lakeside walks to challenging mountain treks. Popular routes include the Seven Falls trail system, mountain viewpoints offering panoramic lake views, and forest paths where you can spot endemic birds and plants. Trails vary in difficulty, making them suitable for all fitness levels.",
-
-        "photography": "Tupi is a photographer's paradise! Capture the golden hour reflections on Lake Sebu, dramatic waterfall shots at Seven Falls, colorful T'boli traditional costumes and crafts, scenic mountain landscapes, and vibrant sunsets. The area offers both landscape and cultural photography opportunities throughout the day."
+        "boat_riding": "Experience the tranquility of Lake Sebu with traditional boat rides aboard colorful bancas (outrigger boats).",
+        "zipline": "Get your adrenaline pumping with the South Cotabato Zipline adventure! At 1.4 kilometers long and reaching speeds up to 90 kph.",
+        "cultural_tours": "Join guided cultural immersion tours with the T'boli community.",
+        "hiking": "Explore diverse hiking trails ranging from easy lakeside walks to challenging mountain treks.",
+        "photography": "Tupi is a photographer's paradise! Capture the golden hour reflections on Lake Sebu.",
     },
-
     travel_info: {
-        "best_time": "The ideal time to visit Tupi is during the dry season from December to May, with March to May being perfect for outdoor activities. The weather is generally cool and pleasant year-round due to the elevation (1,000 meters above sea level). Expect temperatures between 18-28°C. The rainy season (June-November) brings lush greenery but may limit some outdoor activities.",
-
-        "getting_there": "From General Santos City: Take a bus or van to Surallah (1.5 hours), then a habal-habal or tricycle to Lake Sebu (30 minutes). From Koronadal City: Direct buses to Surallah, then local transport to Lake Sebu. From Davao City: Fly to General Santos then follow the route above, or take a direct bus (4-5 hours). Within Lake Sebu, tricycles and habal-habal are available for local transportation.",
-
-        "accommodation": "Choose from various options: Punta Isla Lake Resort (lakeside luxury), GreenBox Inn (budget-friendly), Lake Sebu Lodges (mid-range with lake views), traditional homestays with T'boli families (cultural immersion), and camping sites for adventure enthusiasts. Advance booking is recommended, especially during peak season and festivals.",
-
-        "what_to_bring": "Essential items: Comfortable hiking shoes, light waterproof jacket, warm clothes for cool evenings, camera with extra batteries, sunscreen and hat, insect repellent, cash (limited ATM access), reusable water bottle, and swimwear for water activities. Don't forget respect for local customs when visiting T'boli communities.",
-
-        "local_food": "Must-try dishes: Fresh tilapia prepared various ways (grilled, sinigang, sweet and sour), T'boli traditional foods like tinagtag (rice cake) and native vegetables, local coffee grown in the mountains, fresh strawberries and strawberry products, and kakanin (rice cakes) from local markets. Many restaurants offer floating dining experiences on the lake."
-    }
+        "best_time":     "The ideal time to visit Tupi is during the dry season from December to May.",
+        "getting_there": "From General Santos City: Take a bus or van to Surallah (1.5 hours), then a habal-habal or tricycle to Lake Sebu (30 minutes).",
+        "accommodation": "Choose from Punta Isla Lake Resort, GreenBox Inn, Lake Sebu Lodges, or traditional T'boli homestays.",
+        "what_to_bring": "Bring: Comfortable hiking shoes, light waterproof jacket, warm clothes, camera, sunscreen, insect repellent, and cash.",
+        "local_food":    "Must-try: Fresh tilapia, T'boli traditional foods like tinagtag, local coffee, fresh strawberries, and kakanin.",
+    },
+    categories: [],
 };
 
+// ── Load knowledge from DB on page load ───────────────────────────────────────
+function loadKnowledge() {
+    fetch('get_chatbot_knowledge.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) throw new Error(data.error);
+
+            tupiKnowledge.greetings     = data.greetings     || tupiKnowledgeFallback.greetings;
+            tupiKnowledge.tourist_spots = data.tourist_spots || tupiKnowledgeFallback.tourist_spots;
+            tupiKnowledge.travel_info   = data.travel_info   || tupiKnowledgeFallback.travel_info;
+            tupiKnowledge.categories    = data.categories    || [];
+
+            // Activities remain hardcoded (no DB table for them)
+            tupiKnowledge.activities    = tupiKnowledgeFallback.activities;
+
+            knowledgeLoaded = true;
+        })
+        .catch(() => {
+            // Fetch failed — use full fallback silently
+            tupiKnowledge    = tupiKnowledgeFallback;
+            knowledgeLoaded  = true;
+        });
+}
+
+// ── Updated generateResponse to use dynamic tourist_spots ─────────────────────
+function generateResponse(userMessage) {
+    const message = userMessage.toLowerCase();
+
+    // Greetings
+    if (/hi|hello|hey/.test(message)) {
+        return getRandomResponse(tupiKnowledge.greetings);
+    }
+
+    // Match tourist spots dynamically from DB keys and titles
+    for (const [key, spot] of Object.entries(tupiKnowledge.tourist_spots)) {
+        const spotTitle = (spot.title || key).toLowerCase().replace(/_/g, ' ');
+        if (message.includes(spotTitle) || message.includes(key.replace(/_/g, ' '))) {
+            let response = spot.text;
+            // Append recent reviews if available
+            if (spot.reviews && spot.reviews.length > 0) {
+                response += '\n\n💬 Recent Reviews:';
+                spot.reviews.forEach(r => {
+                    response += `\n• "${r.review}" — ${r.reviewer} (${r.rate}⭐)`;
+                });
+            }
+            return response;
+        }
+    }
+
+    // Activities (still hardcoded)
+    if (/boat|boating/.test(message))                              return tupiKnowledge.activities.boat_riding;
+    if (/zipline|zip line|adventure/.test(message))               return tupiKnowledge.activities.zipline;
+    if (/cultural tour|tradition/.test(message))                  return tupiKnowledge.activities.cultural_tours;
+    if (/hiking|trekking|trail/.test(message))                    return tupiKnowledge.activities.hiking;
+    if (/photo|picture|instagram/.test(message))                  return tupiKnowledge.activities.photography;
+
+    // Travel info
+    if (/best time|when to visit|weather/.test(message))          return tupiKnowledge.travel_info.best_time     || '';
+    if (/how to get|get there|bus|van/.test(message))             return tupiKnowledge.travel_info.getting_there || '';
+    if (/hotel|accommodation|stay|lodge/.test(message))           return tupiKnowledge.travel_info.accommodation || '';
+    if (/what to bring|pack|prepare/.test(message))               return tupiKnowledge.travel_info.what_to_bring || '';
+    if (/food|eat|restaurant|delicac/.test(message))              return tupiKnowledge.travel_info.local_food    || '';
+
+    // List all spots from DB
+    if (/tourist spot|attraction|places to visit|what to see/.test(message)) {
+        const spots = Object.values(tupiKnowledge.tourist_spots)
+            .map(s => `• ${s.title || s}`)
+            .join('\n');
+        return `🏞️ Here are the tourist destinations in Tupi:\n\n${spots}\n\nAsk me about any of these for more details!`;
+    }
+
+    // List categories from DB
+    if (/categor|type of|kind of/.test(message) && tupiKnowledge.categories.length > 0) {
+        const cats = tupiKnowledge.categories.map(c => `• ${c.name}`).join('\n');
+        return `🏷️ We have destinations in these categories:\n\n${cats}\n\nWhich interests you?`;
+    }
+
+    if (/activities|what to do|fun/.test(message)) {
+        return "🎯 Amazing activities in Tupi: peaceful boat riding on Lake Sebu, the thrilling 1.4km zipline over Seven Falls, T'boli cultural immersion tours, hiking trails, photography, strawberry picking, and natural hot springs. What type of adventure are you seeking?";
+    }
+
+    if (/plan|itinerary|trip|visit/.test(message)) {
+        return "🗺️ Planning your Tupi adventure? I recommend 2-3 days minimum: Day 1 - Lake Sebu boat tours and T'boli cultural experiences, Day 2 - Seven Falls and zipline adventure, Day 3 - Strawberry farms and relaxation. Need specific details?";
+    }
+
+    if (/bye|goodbye|see you/.test(message)) {
+        return "Goodbye! Have an amazing time exploring the beautiful tourist spots of Tupi. Safe travels!";
+    }
+
+    if (/thank/.test(message)) {
+        return "You're welcome! Is there anything else about Tupi you'd like to know?";
+    }
+
+    return getDefaultResponse(message);
+}
 
 function toggleChatbot() {
     const chatbotWindow = document.getElementById('chatbot-window');
@@ -78,24 +168,32 @@ function handleEnter(event) {
 
 
 function sendMessage() {
-    const input = document.getElementById('chatbot-input');
-    const message = input.value.trim();
+    const input    = document.getElementById('chatbot-input');
+    const message  = input.value.trim();
 
     if (message === '') return;
-
 
     addMessage(message, 'user');
     input.value = '';
 
-
     showTypingIndicator();
 
-
-    setTimeout(() => {
-        const response = generateResponse(message);
+    fetch('chatbot_api.php', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ message: message })
+    })
+    .then(res => res.json())
+    .then(data => {
         hideTypingIndicator();
-        addMessage(response, 'bot');
-    }, 1000 + Math.random() * 1000);
+        addMessage(data.response || "Sorry, I couldn't process that.", 'bot');
+    })
+    .catch(() => {
+        hideTypingIndicator();
+       
+        const fallback = generateResponse(message);
+        addMessage(fallback, 'bot');
+    });
 }
 
 
@@ -280,7 +378,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 2000);
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+    loadKnowledge();
+    console.log('Tupi Tourism Chatbot initialized successfully!');
 
+    setTimeout(() => {
+        if (!chatbotOpen) {
+            const toggle = document.getElementById('chatbot-toggle');
+            if (toggle) toggle.style.animation = 'pulse 2s infinite';
+        }
+    }, 2000);
+});
 document.addEventListener('show.bs.modal', function () {
     if (chatbotOpen) {
         toggleChatbot();

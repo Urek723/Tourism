@@ -294,7 +294,38 @@
             </div>
         </div>
     </div>
-
+<div class="modal fade" id="preference_modal" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 600px;">
+        <div class="modal-content rounded-0" style="border: none; box-shadow: 0 8px 30px rgba(0,0,0,0.15);">
+            <div class="modal-body p-5">
+                <div class="text-center mb-4">
+                    <h3 style="font-weight: 700; color: #1c1e21;">What are you interested in?</h3>
+                    <p style="color: #65676b; font-size: 15px;">Select topics to personalize your experience</p>
+                </div>
+                <div id="onboard-preference" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 30px;">
+                    <?php
+                    $cat_query = $conn->query("SELECT * FROM categories ORDER BY name ASC");
+                    while ($cat_row = $cat_query->fetch_assoc()):
+                        $val = strtolower(str_replace(' ', '_', $cat_row['name']));
+                    ?>
+                        <input type="checkbox" class="btn-check" id="onboard_<?= $val ?>" name="preference[]" value="<?= $val ?>" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="onboard_<?= $val ?>" style="border-radius: 20px; padding: 8px 18px; font-size: 14px;">
+                            <?= htmlspecialchars($cat_row['name']) ?>
+                        </label>
+                    <?php endwhile; ?>
+                </div>
+                <div class="d-flex justify-content-center gap-3" style="gap: 12px;">
+                    <button type="button" class="btn btn-outline-secondary" id="pref-skip-btn" style="width: 120px; border-radius: 6px;">
+                        Skip
+                    </button>
+                    <button type="button" class="btn btn-primary" id="pref-set-btn" style="width: 120px; border-radius: 6px;">
+                        Set
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
     <!-- Modal for Forms -->
     <div class="modal fade text-dark rounded-0" id="uni_modal" role='dialog'>
         <div class="modal-dialog modal-md modal-dialog-centered" role="document" style="width: 500px; max-width: 50%;">
@@ -326,7 +357,61 @@
     <!-- Load Chatbot JavaScript -->
     <script src="chatbot.js"></script>
 </body>
+<script>
+    <?php if (!empty($_SESSION['userdata']['id']) && empty($_SESSION['userdata']['preference'])): ?>
+    $(function() {
+        $('#preference_modal').modal('show');
 
+        // Toggle active class on checkbox labels
+        $('#onboard-preference input[type="checkbox"]').change(function() {
+            if ($(this).is(':checked')) {
+                $(this).next('label').addClass('active');
+            } else {
+                $(this).next('label').removeClass('active');
+            }
+        });
+
+        // SKIP — just redirect
+        $('#pref-skip-btn').on('click', function() {
+            $('#preference_modal').modal('hide');
+            window.location.href = '<?= base_url ?>index.php';
+        });
+
+        // SET — save then redirect
+        $('#pref-set-btn').on('click', function() {
+    var selected = [];
+    $('#onboard-preference input[type="checkbox"]:checked').each(function() {
+        selected.push($(this).val());
+    });
+
+    $.ajax({
+        url: '<?= base_url ?>classes/Master.php?f=update_account',
+        method: 'POST',
+        data: {
+            id: '<?= $_SESSION['userdata']['id'] ?>',
+            firstname: '<?= $_SESSION['userdata']['firstname'] ?>',
+            lastname: '<?= $_SESSION['userdata']['lastname'] ?>',
+            username: '<?= $_SESSION['userdata']['username'] ?>',
+            preference: selected
+        },
+        dataType: 'json',
+        error: function(err) {
+            console.log(err);
+            alert_toast('An error occurred', 'error');
+        },
+        success: function(resp) {
+            if (resp.status === 'success') {
+                $('#preference_modal').modal('hide');
+                window.location.href = '<?= base_url ?>index.php';
+            } else {
+                alert_toast(resp.msg || 'Failed to save preferences.', 'error');
+            }
+        }
+    });
+});
+    });
+    <?php endif; ?>
+</script>
 <script>
     $(document).on('show.bs.modal', function() {
         $('body').css('overflow', 'hidden');
